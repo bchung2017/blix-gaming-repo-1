@@ -1,0 +1,15 @@
+{
+  "android": {
+    "backgroundColor": "#0b1020"
+  },
+  "appId": "com.ralphgames.dragondrift",
+  "appName": "Dragon Drift",
+  "backgroundColor": "#0b1020",
+  "ios": {
+    "backgroundColor": "#0b1020",
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": true,
+    "scrollEnabled": false
+  },
+  "webDir": "www"
+}
