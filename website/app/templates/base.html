@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BLiX Gaming{% endblock %}</title>
+  <meta name="description" content="{% block description %}BLiX Gaming makes small mobile games that play offline, need no account and collect no personal data.{% endblock %}">
+  <meta name="theme-color" content="#4b2c86">
+  <link rel="icon" href="{{ url_for('static', filename='img/dragon-drift-icon-512.png') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/bricolage-grotesque-latin-standard-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="brand" href="{{ url_for('site.index') }}">BLiX Gaming</a>
+    <nav aria-label="Primary">
+      <a href="{{ url_for('site.index') }}#games">Games</a>
+      <a href="{{ url_for('site.index') }}#studio">Studio</a>
+      <a href="{{ url_for('site.index') }}#contact">Contact</a>
+    </nav>
+  </header>
+  <main id="main">{% block main %}{% endblock %}</main>
+  <footer class="foot">
+    <p>&copy; 2026 BLiX Gaming</p>
+    <p><a href="{{ url_for('site.privacy') }}">Privacy policy</a></p>
+    <p><a href="{{ url_for('site.data_policy') }}">Data policy</a></p>
+    <p><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+  </footer>
+</body>
+</html>

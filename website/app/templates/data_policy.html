@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Data policy | BLiX Gaming{% endblock %}
+{% block description %}What data BLiX Gaming games and website store, where it lives, how long it's kept and how to delete it.{% endblock %}
+{% block body_class %}doc{% endblock %}
+{% block main %}
+<article class="policy">
+  <h1>Data policy</h1>
+  <p class="effective">Effective December 7, 2026</p>
+
+  <p>This page lists every kind of data our games and this website handle, where it's kept, for how long, and how you can delete it. It complements our <a href="{{ url_for('site.privacy') }}">privacy policy</a>.</p>
+
+  <h2>What we store</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th scope="col">Data</th><th scope="col">Where it lives</th><th scope="col">How long</th><th scope="col">Shared with</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Game progress: best score, coins, unlocked characters</th><td>Your device only</td><td>Until you delete the app or clear its data</td><td>No one</td></tr>
+      <tr><th scope="row">Game settings: sound, music, haptics, visual style</th><td>Your device only</td><td>Until you delete the app or clear its data</td><td>No one</td></tr>
+      <tr><th scope="row">Purchase status (for example, ads removed)</th><td>Your device, plus Apple or Google's purchase records</td><td>Your device: until you delete the app. Apple or Google: under their policies</td><td>Handled by Apple or Google, not us</td></tr>
+      <tr><th scope="row">Contact-form name, email and message</th><td>Our website database</td><td>Until your request is resolved, then deleted within 12 months, or sooner on request</td><td>No one</td></tr>
+      <tr><th scope="row">Web server request logs (IP address, browser, time)</th><td>Our hosting provider</td><td>Under the provider's standard log retention</td><td>Our hosting provider only</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>What we don't collect</h2>
+  <p>Our games don't collect or transmit your name, email, phone number, location, contacts, photos, advertising identifier, device identifiers, crash reports or gameplay analytics. There are no user accounts, so there is no server-side profile of you.</p>
+
+  <h2>Deleting game data</h2>
+  <p>Because game data never leaves your device, you control it directly.</p>
+  <ul>
+    <li>On iPhone: press and hold the game's icon, tap <em>Remove App</em>, then <em>Delete App</em>.</li>
+    <li>On Android: open <em>Settings</em>, then <em>Apps</em>, choose the game, and tap <em>Storage</em>, then <em>Clear data</em>. Or uninstall the game.</li>
+  </ul>
+  <p>Either way removes all progress and settings for good. To restore a purchase afterwards, use the store's restore option; Apple and Google keep your purchase record.</p>
+
+  <h2>Deleting data you sent us</h2>
+  <p>Email <a href="mailto:{{ contact_email }}?subject=Data%20deletion%20request">{{ contact_email }}</a> from the address you used with the subject “Data deletion request”. We'll delete your messages and confirm within 30 days. We don't need any other information from you to do this.</p>
+
+  <h2>Requesting a copy</h2>
+  <p>You can ask for a copy of any messages we hold from you the same way. We'll send them to the email address they came from.</p>
+
+  <h2>Security</h2>
+  <p>This website is served only over HTTPS. Contact-form messages are stored in a database that only BLiX Gaming can access. We don't sell, rent or trade any data.</p>
+
+  <h2>Changes</h2>
+  <p>If a game starts handling any new kind of data, this table will be updated before that version is released, along with the game's App Store and Google Play privacy details.</p>
+</article>
+{% endblock %}

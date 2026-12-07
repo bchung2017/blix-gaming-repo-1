@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: blix-gaming
+    runtime: python
+    plan: free
+    rootDir: website
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --workers 2 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DB_SCHEMA
+        value: blix_site
+      - key: CONTACT_EMAIL
+        value: hello@blixgaming.com
+      # Leave empty for SQLite (wiped on each deploy/restart on the free plan).
+      # Set to a Supabase Session pooler URI (:5432) to keep contact messages.
+      - key: DATABASE_URL
+        sync: false

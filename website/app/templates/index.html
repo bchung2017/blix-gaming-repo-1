@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block body_class %}home{% endblock %}
+{% block main %}
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title" class="mark" aria-label="BLiX">
+    <span aria-hidden="true">B</span><span aria-hidden="true">L</span><span aria-hidden="true">i</span><span aria-hidden="true">X</span>
+  </h1>
+  <div class="hero-copy">
+    <p class="lede">Small mobile games you can pick up for a minute and put down without losing anything.</p>
+    <p class="hero-sub">No accounts. No tracking. Everything plays offline.</p>
+  </div>
+  <img class="hero-art" src="{{ url_for('static', filename='img/dragon-drift-icon-512.png') }}" width="512" height="512" alt="Dragon Drift app icon: a purple ink dragon coiled over paper hills">
+</section>
+
+<section id="games" class="games" aria-labelledby="games-title">
+  <h2 id="games-title">Games</h2>
+  <article class="game">
+    <img src="{{ url_for('static', filename='img/dragon-drift-icon-512.png') }}" width="512" height="512" alt="" loading="lazy">
+    <div>
+      <h3>Dragon Drift</h3>
+      <p>Guide a paper-and-ink dragon through a drifting sky. Tap to climb, hold to glide, and collect coins to unlock new dragons. Switch to the parchment look when you want something quieter.</p>
+      <p class="status">Coming soon to iPhone and Android.</p>
+    </div>
+  </article>
+</section>
+
+<section id="studio" class="studio" aria-labelledby="studio-title">
+  <h2 id="studio-title">How we make games</h2>
+  <dl class="tenets">
+    <div><dt>Offline first</dt><dd>Our games run entirely on your phone. Lose signal on the subway and nothing changes.</dd></div>
+    <div><dt>No sign-up</dt><dd>Open the app and play. Your scores and unlocks live on your device, not on our servers.</dd></div>
+    <div><dt>Nothing collected</dt><dd>We don't run analytics or tracking in our games. The <a href="{{ url_for('site.privacy') }}">privacy policy</a> spells out exactly what that means.</dd></div>
+  </dl>
+</section>
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">Get in touch</h2>
+  {% if sent %}
+  <p class="notice" role="status">Message sent. We'll reply to the email address you gave us.</p>
+  {% else %}
+  <p class="contact-intro">Bug reports, press, or just a high score you're proud of. You can also email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('site.contact') }}#contact" novalidate>
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" autocomplete="name" maxlength="120" value="{{ form.name }}" {% if errors.name %}aria-invalid="true" aria-describedby="name-err"{% endif %} required>
+      {% if errors.name %}<p class="err" id="name-err">{{ errors.name }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="254" value="{{ form.email }}" {% if errors.email %}aria-invalid="true" aria-describedby="email-err"{% endif %} required>
+      {% if errors.email %}<p class="err" id="email-err">{{ errors.email }}</p>{% endif %}
+    </div>
+    <div class="field wide">
+      <label for="body">Message</label>
+      <textarea id="body" name="body" rows="6" maxlength="4000" {% if errors.body %}aria-invalid="true" aria-describedby="body-err"{% endif %} required>{{ form.body }}</textarea>
+      {% if errors.body %}<p class="err" id="body-err">{{ errors.body }}</p>{% endif %}
+    </div>
+    <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <button type="submit">Send message</button>
+  </form>
+</section>
+{% endblock %}
