@@ -63,7 +63,9 @@ In Xcode:
    registers itself on first build.
 2. **App icon:** DONE — Ralph's finalized 1024×1024 master is in `store-assets/dragon-drift-icon-1024.png`, already set as the iOS AppIcon (byte-identical) and generated into all Android launcher densities. Play Store icon is `store-assets/dragon-drift-icon-512.png`.
 3. Set deployment target to iOS 15+ if it isn't already, and confirm
-   orientations: portrait + both landscapes are enabled, matching the game.
+   orientations: iPhone is portrait-only; iPad keeps all four (landscape
+   pillarboxes the stage at 3:4). Android's manifest locks portrait, which
+   Android 16+ ignores on large screens: same pillarbox there.
 4. Plug in an iPhone, pick it as the run destination, Run. First real-device
    checks: haptics fire on coin/crash, music respects the silent switch,
    game survives a phone call / backgrounding, safe-area insets on a notched
