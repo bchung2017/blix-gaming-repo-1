@@ -2,7 +2,7 @@ import re
 import time
 import uuid
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, redirect, render_template, request, send_from_directory, url_for
 
 from ..stores import get_store
 
@@ -34,6 +34,12 @@ def contact():
 
     get_store().add_message(uuid.uuid4().hex, int(time.time()), form["name"], form["email"], form["body"])
     return redirect(url_for("site.index", sent=1, _anchor="contact"), code=303)
+
+
+@bp.get("/play/dragon-drift/", defaults={"filename": "index.html"})
+@bp.get("/play/dragon-drift/<path:filename>")
+def play_dragon_drift(filename):
+    return send_from_directory(f"{current_app.root_path}/games/dragon-drift", filename)
 
 
 @bp.get("/privacy")

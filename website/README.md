@@ -1,6 +1,6 @@
 # BLiX Gaming website
 
-Flask site: home page, `/privacy`, `/data-policy`, contact form, `/healthz`.
+Flask site: home page, `/play/dragon-drift/`, `/privacy`, `/data-policy`, contact form, `/healthz`.
 
 Storage follows the stackify pattern: SQLite by default; set `DATABASE_URL`
 (Supabase **Session pooler**, port 5432) and contact messages go to Postgres,
@@ -10,6 +10,15 @@ isolated in schema `DB_SCHEMA` (`blix_site` in `render.yaml`).
 pip install -r requirements.txt
 flask --app wsgi run --debug        # http://127.0.0.1:5000
 flask --app wsgi messages           # dump contact-form messages as JSON lines
+```
+
+## Updating the web game
+
+Render only sees `website/` (`rootDir`), so the site carries a copy of the game.
+After changing `www/`, run from the repo root and commit the result:
+
+```bash
+cp www/index.html www/native-bridge.js website/app/games/dragon-drift/
 ```
 
 ## Deploy (Render)
