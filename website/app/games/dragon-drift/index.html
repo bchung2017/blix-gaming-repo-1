@@ -875,6 +875,7 @@ const G = {
   mode:'menu',            // menu | ready | play | over
   holding:false,
   t:0, shake:0, flash:0,
+  runT:0,                 // seconds of actual play this run — drives gap difficulty (see rollGap)
   score:0, coins:0, newBest:false,
   lastCoinAt:-Infinity,   // game-clock time (G.t) of the most recent coin collect — drives the greed death message (see deathMessage)
   y:0, vy:0, angle:0,
@@ -1039,10 +1040,25 @@ function updateWindTag(){
   for(let i=0;i<3;i++) bs[i].className = i<bars ? 'on' : '';
 }
 
-function gapH(idx){ // units — the first 5 gates of a run are ~18% wider, easing to normal by gate 6
-  const base = Math.max(238 - G.score*1.1, 196);
-  const learn = (idx!==undefined && idx<5) ? 1.18 - 0.18*(idx/5) : 1;
-  return base*learn;
+/* ---------- gap sizing (units) ----------
+   Gates 1–12 are all GAP.open wide and have no stone tips: testers
+   averaged 3 gates when the opening was 281 with tips. After that every gate rolls its gap:
+   · the widest possible gap (gapMax) eases from GAP.start down to the
+     GAP.base basement as the run goes on;
+   · most gates land within 10% of that maximum;
+   · some are "narrow": 72–85% of the maximum, never under GAP.min. The
+     chance starts at GAP.oddsStart and climbs toward GAP.oddsEnd.
+   Both curves follow G.runT (seconds of actual play, so pausing and the
+   Continue wait don't count). GAP.min allows for two stone tips, which
+   each reach 30 units into the opening. */
+const GAP = { openGates:12, open:420, start:380, base:215, min:165, oddsStart:0.12, oddsEnd:0.60, tau:60 };
+function gapRamp(t){ return 1 - Math.exp(-Math.max(0, t-12)/GAP.tau); } // 0 → 1 over the run
+function gapMax(t){ return GAP.start + (GAP.base-GAP.start)*gapRamp(t); }
+function narrowOdds(t){ return GAP.oddsStart + (GAP.oddsEnd-GAP.oddsStart)*gapRamp(t); }
+function rollGap(idx, t, rng){
+  if(idx<GAP.openGates) return { h:GAP.open, narrow:false };
+  const max = gapMax(t), narrow = rng() < narrowOdds(t), r = rng();
+  return { h: narrow ? Math.max(GAP.min, max*(0.72+0.13*r)) : max*(0.90+0.10*r), narrow };
 }
 
 /* deterministic per-gate variety, like the clips (pointed tips, moss, broken pillars) */
@@ -1062,13 +1078,14 @@ function mulberry32(seed){
 
 function spawnGate(x, idx){
   const rng = G.rng || Math.random; // this run's RNG (seeded in reset)
-  const gap = gapH(idx)*S, Hh = H;
+  const roll = rollGap(idx, G.runT, rng), gap = roll.h*S, Hh = H;
   const margin = 92*S;
   /* Gap centre: drawn from the run RNG inside an allowed window built from
      three constraints, so random can never make an impossible gate:
      · the existing safe margins from the top/bottom of the field;
      · a fairness window around the previous gate's centre — consecutive
-       centres never differ by more than 38% of the field height;
+       centres never differ by more than 38% of the field height
+       (28% into a narrow gate, which leaves less room to arrive in);
      · for the learner gates (idx 1–5) a tighter band around mid-field that
        widens gate by gate, so the opening stays gentle and randomness
        grows with the difficulty curve. Full range from gate 6. */
@@ -1079,8 +1096,9 @@ function spawnGate(x, idx){
     hi = Math.min(hi, Hh/2 + band);
   }
   if(G.prevCy!=null){
-    lo = Math.max(lo, G.prevCy - 800*S*0.38);
-    hi = Math.min(hi, G.prevCy + 800*S*0.38);
+    const reach = 800*S*(roll.narrow ? 0.28 : 0.38);
+    lo = Math.max(lo, G.prevCy - reach);
+    hi = Math.min(hi, G.prevCy + reach);
   }
   if(hi<lo){ const mid=(lo+hi)/2; lo=mid; hi=mid; }
   const cy = lo + rng()*(hi-lo);
@@ -1090,11 +1108,11 @@ function spawnGate(x, idx){
   // from the top edge and a bottom column rising from the ground
   const gate = { x, w:wdt, cy, gap, idx, counted:false, kind:'full', rects:[], seed: rng()*997 };
   const topH = cy-gap/2, botY = cy+gap/2;
-  const shortTop = rng()>0.72, shortBot = rng()>0.72;
+  const shortTop = rng()>0.72 && !roll.narrow, shortBot = rng()>0.72 && !roll.narrow; // a short pillar would reopen a narrow gap
   gate.topH = shortTop ? Math.max(topH-120*S, 30*S) : topH;
   gate.botY = shortBot ? Math.min(botY+120*S, Hh-30*S) : botY;
-  gate.tipTop = rng()>0.5;   // pointed stone tip on a pillar end
-  gate.tipBot = rng()>0.5;
+  gate.tipTop = rng()>0.5 && idx>=GAP.openGates;   // pointed stone tip on a pillar end
+  gate.tipBot = rng()>0.5 && idx>=GAP.openGates;
   gate.rects.push({x, y:-8, w:wdt, h:gate.topH+8});
   gate.rects.push({x, y:gate.botY, w:wdt, h:Hh-gate.botY+8});
   // coins: in the gap, or an arc just past the gate — as in the dragon clip
@@ -1112,7 +1130,7 @@ function spawnGate(x, idx){
 }
 
 function reset(){
-  G.score=0; G.coins=0; G.newBest=false; G.t=0; G.shake=0; G.flash=0; G.squint=0; G.smokeAcc=0; G.lastDeath=null;
+  G.score=0; G.coins=0; G.newBest=false; G.t=0; G.runT=0; G.shake=0; G.flash=0; G.squint=0; G.smokeAcc=0; G.lastDeath=null;
   G.grace=0; G.runRecorded=false; G.bankedCoins=0; G.runEntryId=null; // fresh session: no respawn grace, nothing banked/recorded yet
   G.hoverBase=null; G.pendingGrace=0; // idle hover back at mid-field; no Continue grace armed
   G.imp=null; G.xOff=0; G.fallVx=0; // no leftover impact beat / recoil offset from a previous death
@@ -1707,6 +1725,7 @@ function segHitR(i){ return (Math.max(4.5, 30 - i*1.28)/2 - 2.5)*S; }
 function update(dt){
   G.t += dt;
   if(G.mode==='play'){
+    G.runT += dt;
     if(G.grace>0) G.grace = Math.max(0, G.grace - dt); // post-respawn invulnerability countdown
     const sp = speed()*S;
     // Wind: stepped here only, during play. gsp is the GATE-STREAM
@@ -3529,7 +3548,7 @@ function frame(now){
   draw();
 }
 resize(); applyParchment(); reset(); applyDragon(); renderBank(); refreshHUDVisibility(); refreshIcons(); syncSettings();
-window.__DF = { G, store, gapH, speed, windFactor, windAmp, circleTri, segHitR, continueRun, endSession, CONTINUE_COST, RESPAWN_GRACE, segTrial(v){ if(v!==undefined) SEG_TRIAL=!!v; return SEG_TRIAL; }, PHYS: (typeof PHYS!=='undefined'?PHYS:null), buzz, sfx, spinePoints, idleYAt, blinkAmount, enterReady, launch, startGame, dragonTiles, dragonHeadSprite, nostrilWorld, HEAD_SCALE, paperize, get dragonId(){ return dragonId; }, get parchmentOn(){ return parchmentOn; }, get noAds(){ return noAds; }, setMusic, musicState(){ return mus ? { loopStart: mus.loopStart, nextIdx: mus.nextIdx } : null; }, MUSIC_EVENTS: MEVENTS, LOOP_LEN, gongLive(){ return !!liveGong; } }; // QA handle
+window.__DF = { G, store, gapMax, narrowOdds, rollGap, speed, windFactor, windAmp, circleTri, segHitR, continueRun, endSession, CONTINUE_COST, RESPAWN_GRACE, segTrial(v){ if(v!==undefined) SEG_TRIAL=!!v; return SEG_TRIAL; }, PHYS: (typeof PHYS!=='undefined'?PHYS:null), buzz, sfx, spinePoints, idleYAt, blinkAmount, enterReady, launch, startGame, dragonTiles, dragonHeadSprite, nostrilWorld, HEAD_SCALE, paperize, get dragonId(){ return dragonId; }, get parchmentOn(){ return parchmentOn; }, get noAds(){ return noAds; }, setMusic, musicState(){ return mus ? { loopStart: mus.loopStart, nextIdx: mus.nextIdx } : null; }, MUSIC_EVENTS: MEVENTS, LOOP_LEN, gongLive(){ return !!liveGong; } }; // QA handle
 $('bestLine').textContent='Best: '+store.best;
 requestAnimationFrame(frame);
 </script>
